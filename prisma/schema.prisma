@@ -1,0 +1,75 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String                     @id @default(cuid())
+  email         String                     @unique
+  password      String
+  name          String?
+  observedApps  ObservedApp[]
+  subscriptions NotificationSubscription[]
+  createdAt     DateTime                   @default(now())
+  updatedAt     DateTime                   @updatedAt
+}
+
+model ObservedApp {
+  id                    String                 @id @default(cuid())
+  store                 String // "google" or "apple"
+  appId                 String // Package name or App ID
+  name                  String
+  icon                  String?
+  version               String?
+  versionUpdatedAt      DateTime?
+  lastVersionDetectedAt DateTime?
+  fastUntil             DateTime?
+  lastAttempt           DateTime?
+  failures              Int                    @default(0)
+  deliveries            NotificationDelivery[]
+  lastChecked           DateTime               @default(now())
+  nextCheck             DateTime               @default(now())
+  status                String                 @default("active") // active or fast
+  checkInterval         Int                    @default(360) // in minutes
+  userId                String
+  user                  User                   @relation(fields: [userId], references: [id])
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
+
+  @@unique([userId, store, appId])
+  @@index([nextCheck])
+}
+
+model NotificationSubscription {
+  id         String                 @id @default(cuid())
+  deliveries NotificationDelivery[]
+  endpoint   String                 @unique
+  p256dh     String
+  auth       String
+  userId     String
+  user       User                   @relation(fields: [userId], references: [id])
+  createdAt  DateTime               @default(now())
+}
+
+model NotificationDelivery {
+  id             String                   @id @default(cuid())
+  observedAppId  String
+  app            ObservedApp              @relation(fields: [observedAppId], references: [id], onDelete: Cascade)
+  subscriptionId String
+  subscription   NotificationSubscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  version        String
+  status         String                   @default("pending")
+  attempts       Int                      @default(0)
+  nextRetryAt    DateTime
+  acceptedAt     DateTime?
+
+  @@unique([observedAppId, subscriptionId, version])
+  @@index([status, nextRetryAt])
+}

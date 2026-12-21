@@ -1,0 +1,22 @@
+# Systemd unit template for StoreWatch.
+# Copy to /etc/systemd/system/storewatch.service and replace the placeholders
+# (<DEPLOY_USER>, <PROJECT_PATH>) with the values for your machine, then run:
+#   sudo systemctl daemon-reload && sudo systemctl enable --now storewatch
+
+[Unit]
+Description=StoreWatch Next.js Application
+After=network.target
+
+[Service]
+Type=simple
+User=<DEPLOY_USER>
+WorkingDirectory=<PROJECT_PATH>
+ExecStart=/usr/bin/npm start
+Restart=on-failure
+Environment=NODE_ENV=production
+Environment=PORT=3069
+# Load secrets (NEXTAUTH_SECRET, VAPID keys, CRON_SECRET, SSL paths, ...) from the project .env
+EnvironmentFile=<PROJECT_PATH>/.env
+
+[Install]
+WantedBy=multi-user.target

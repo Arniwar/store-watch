@@ -1,0 +1,48 @@
+{
+  "name": "storewatch",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/dev.js",
+    "build": "next build",
+    "start": "node scripts/start.js",
+    "lint": "eslint",
+    "test": "tsx --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.3",
+    "bcrypt": "^6.0.0",
+    "google-play-scraper": "^10.1.4",
+    "next": "^16.5.3",
+    "next-auth": "^4.24.15",
+    "prisma": "^6.19.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "web-push": "^3.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/bcrypt": "^6.0.0",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/web-push": "^3.6.4",
+    "eslint": "^9",
+    "eslint-config-next": "^16.5.3",
+    "tailwindcss": "^4",
+    "tsx": "^4.23.16",
+    "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "overrides": {
+    "@prisma/config": {
+      "deepmerge-ts": "8.0.3",
+      "effect": "3.22.6"
+    },
+    "cheerio-select": {
+      "css-what": "8.1.0"
+    }
+  }
+}
